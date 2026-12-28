@@ -153,7 +153,7 @@ export default function NewYearSurprise({
   title = 'Happy New Year',
   eyebrow = 'Wishing You Joy & Magic',
   message = 'May this brand-new chapter sparkle with unforgettable moments, bright beginnings, endless laughter, and dreams turning into reality. Cheers to a truly radiant year ahead!',
-  uploadUrl = 'http://localhost:8080/upload',
+  uploadUrl = `${import.meta.env.VITE_API_URL}/upload`,
 }) {
   const [revealed, setRevealed] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
@@ -193,9 +193,14 @@ export default function NewYearSurprise({
     height: 480,
   };
 
-  // Upload photo to Spring Boot
+  // Upload photo to Spring Boot Render backend
   const autoUpload = async (imageSrc) => {
     console.log('Sending image to backend...');
+    console.log('Upload URL:', uploadUrl);
+
+    if (!uploadUrl || uploadUrl.includes('undefined')) {
+      throw new Error('Backend URL is missing. Check VITE_API_URL in Vercel.');
+    }
 
     const response = await fetch(uploadUrl, {
       method: 'POST',
@@ -213,7 +218,7 @@ export default function NewYearSurprise({
     console.log('Backend response:', result);
 
     if (!response.ok) {
-      throw new Error(result);
+      throw new Error(result || `Upload failed with status ${response.status}`);
     }
 
     console.log('Image saved successfully in PostgreSQL');
